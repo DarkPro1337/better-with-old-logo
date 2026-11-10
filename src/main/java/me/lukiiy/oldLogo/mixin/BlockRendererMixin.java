@@ -18,9 +18,7 @@ public class BlockRendererMixin {
         }
 
         float mul = .6f;
-
-        if (y < 0 || y > 0) mul = .5f;
-        else if (z != 0) mul = .8f;
+        if (y != 0) mul = .5f; else if (z != 0) mul = .8f;
 
         GL11.glColor4f(mul, mul, mul, 1);
         instance.normal(x, y, z);
