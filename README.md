@@ -4,4 +4,5 @@ Replaces the image based logo with the old animated stone logo from Minecraft Be
 
 You can change it and tweak as much as you'd like with the config file `.minecraft/config/oldLogo.json`.
 
-Needs **[Babric](https://babric.github.io/)**
+Needs **[Babric](https://babric.github.io/)**  
+Check out the **[Ornithe](https://ornithemc.net/)** port [here](https://github.com/Lukiiy/OldMCLogo/tree/platf/ornithe)!
