@@ -2,18 +2,19 @@
   "schemaVersion": 1,
   "id": "oldlogo",
   "version": "${version}",
-  "name": "OldLogo",
-  "description": "Readds the silly block rendered logo from Minecraft Alpha versions!",
-  "authors": [ "Lukiiy" ],
+  "name": "Better with Old Logo",
+  "description": "Add a customizable animated block logo to Better Than Adventure with an in-game visual editor.",
+  "authors": ["Lukiiy"],
+  "contributors": ["Artem Chernykh"],
   "contact": {
-    "sources": "https://github.com/Lukiiy/OldMCLogo",
-    "issues": "https://github.com/Lukiiy/OldMCLogo/issues"
+    "sources": "https://github.com/DarkPro1337/better-with-old-logo",
+    "issues": "https://github.com/DarkPro1337/better-with-old-logo/issues"
   },
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "icon": "assets/oldLogo/icon.png",
   "environment": "client",
   "entrypoints": {
-    "main": [
+    "client": [
       "me.lukiiy.oldLogo.OldLogo"
     ]
   },
@@ -21,7 +22,8 @@
     "oldLogo.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.13.3",
-    "minecraft": "1.0.0-beta.7.3"
+    "fabricloader": ">=${fabricloader}",
+    "minecraft": "8.0.1",
+    "java": ">=${java}"
   }
 }

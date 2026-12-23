@@ -28,7 +28,30 @@ bin/
 
 *.DS_Store
 
+# windows
+
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
 # fabric
 
 run/
 lib/
+
+# logs and crash reports
+
+logs/
+crash-reports/
+*.log
+hs_err_pid*
+replay_pid*
+
+# local investigation leftovers
+
+.tmp-api/
+.tmp/
+
+# optional compile-only or local mod jars
+
+libs/*.jar

@@ -2,13 +2,15 @@
   "required": true,
   "minVersion": "0.8",
   "package": "me.lukiiy.oldLogo.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_${java}",
   "client": [
-    "BlockRendererMixin",
-    "MinecraftAccessor",
-    "MinecraftMixin",
-    "ScreenMixin",
-    "TitleScreenMixin"
+    "ScreenMainMenuMixin",
+    "TextureManagerMixin",
+    "TextureMixin",
+    "TessellatorShaderMixin",
+    "OptionsPagesMixin",
+    "ScreenOptionsMixin",
+    "LanguageMixin"
   ],
   "injectors": {
     "defaultRequire": 1
