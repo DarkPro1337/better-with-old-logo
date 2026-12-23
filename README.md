@@ -1,6 +1,8 @@
 # Better with Old Logo
 
-Better with Old Logo extends Better Than Adventure's title-screen customization. It adds a visual logo editor, customizable block layouts, a material palette, configurable animation, and native settings integration on top of BTA's existing Default and Classic logos. It is an extended BTA port of [OldMCLogo](https://github.com/Lukiiy/OldMCLogo).
+[Better Than Adventure!](https://www.betterthanadventure.net/) already provides native Default and Classic title-screen logos. Better with Old Logo extends that existing support with a separate Custom logo mode, an in-game visual editor, and configurable materials, animation, rotation, and shadow settings.
+
+Based on [OldMCLogo](https://github.com/Lukiiy/OldMCLogo) by Lukiiy.
 
 ![Title screen with a customized animated block logo](.github/media/title-screen-custom-logo.png)
 
@@ -30,7 +32,7 @@ This build targets the official BTA Babric environment. It does not target vanil
 ## Installation
 
 1. Install Better Than Adventure 8.0.1 with the official Babric loader.
-2. Download `better_with_old_logo-1.3.0+8.0.1.jar` from the repository releases.
+2. Build `better_with_old_logo-1.3.0+8.0.1.jar` from source. See [Building from source](#building-from-source). This repository currently has no published GitHub release.
 3. Place the JAR in the instance `mods` folder.
 4. Launch the client.
 
@@ -48,9 +50,9 @@ The Logo category starts with **Logo Mode**:
 - **Classic** draws Better Than Adventure's original animated block logo.
 - **Custom** draws the user-defined block logo from the visual editor.
 
-Default and Classic reuse BTA's own rendering. Custom keeps the editor layout, material palette, animation, rotation, and shadow options.
+Default and Classic reuse BTA's own rendering. Custom uses the editor layout, material palette, animation, rotation, inverted-block, and shadow options.
 
-The Logo category also controls animation, animation speed, shadow, inverted blocks, and rotation. Scroll down to **Edit Logo Layout** to open the visual editor. The Background category controls optional dirt-background scrolling.
+The Logo category also lists animation, animation speed, shadow, inverted blocks, and rotation. Those appearance settings apply to Custom mode. Scroll down to **Edit Logo Layout** to open the visual editor. The Background category controls optional dirt-background scrolling.
 
 Ordinary settings take effect immediately and are written to `config/oldLogo.json` when the Options screen closes.
 
@@ -74,6 +76,8 @@ The block picker lists available blocks with their current textures. Type in the
 ## Configuration
 
 The config file is created at `config/oldLogo.json` in the game directory. Manual JSON editing is optional. Existing files that use the original nested JSON format continue to load, including custom layouts and unknown fields. Configurations that do not yet contain `logo.mode` keep their current layout and use Custom mode, matching the previous title-screen behavior. Fresh installations also start in Custom mode.
+
+The layout, material, animation, rotation, inverted-block, and shadow keys apply to Custom mode. Default and Classic continue to use BTA's native logos.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

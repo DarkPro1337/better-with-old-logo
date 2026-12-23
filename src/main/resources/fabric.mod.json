@@ -3,7 +3,7 @@
   "id": "oldlogo",
   "version": "${version}",
   "name": "Better with Old Logo",
-  "description": "Customize Better Than Adventure's animated block logo with a built-in visual editor.",
+  "description": "Add a customizable animated block logo to Better Than Adventure with an in-game visual editor.",
   "authors": ["Lukiiy"],
   "contributors": ["Artem Chernykh"],
   "contact": {
@@ -23,7 +23,7 @@
   ],
   "depends": {
     "fabricloader": ">=${fabricloader}",
-    "minecraft": "*",
+    "minecraft": "8.0.1",
     "java": ">=${java}"
   }
 }
