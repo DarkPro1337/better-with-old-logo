@@ -274,12 +274,15 @@ class ConfigSessionTest {
         session.shadow = false;
 
         Path file = tempDir.resolve("oldLogo.json");
-        assertTrue(file.toFile().setWritable(false));
+        String original = Files.readString(file);
+        Path tempFile = tempDir.resolve("oldLogo.json.tmp");
+        Files.createDirectory(tempFile);
         try {
             assertEquals(ConfigSession.ApplyResult.SAVE_FAILED, session.apply(VALID_BLOCKS::contains));
             assertFalse(session.shadow);
+            assertEquals(original, Files.readString(file));
         } finally {
-            file.toFile().setWritable(true);
+            Files.deleteIfExists(tempFile);
         }
 
         ConfigSession restored = ConfigSession.open(new Config(tempDir.toFile(), "oldLogo"));
