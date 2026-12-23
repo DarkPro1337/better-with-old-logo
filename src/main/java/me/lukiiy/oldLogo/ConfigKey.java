@@ -12,11 +12,13 @@ import java.util.function.Function;
 public class ConfigKey<T> {
     public final String key;
     public final T defaultValue;
+    private final Config config;
     private final Function<JsonElement, T> parser;
     private final Function<T, JsonElement> serializer;
     private T stored;
 
-    private ConfigKey(String key, T defaultValue, Function<JsonElement, T> parser, Function<T, JsonElement> serializer) {
+    private ConfigKey(Config config, String key, T defaultValue, Function<JsonElement, T> parser, Function<T, JsonElement> serializer) {
+        this.config = config;
         this.key = key;
         this.defaultValue = defaultValue;
         this.parser = parser;
@@ -29,11 +31,11 @@ public class ConfigKey<T> {
     private void writeDefault() {
         if (defaultValue == null) return;
 
-        OldLogo.CONFIG.setIfAbsent(key, serializer.apply(defaultValue));
+        config.setIfAbsent(key, serializer.apply(defaultValue));
     }
 
     public void load() {
-        JsonElement raw = OldLogo.CONFIG.get(key);
+        JsonElement raw = config.get(key);
 
         try {
             stored = raw != null ? parser.apply(raw) : defaultValue;
@@ -49,28 +51,36 @@ public class ConfigKey<T> {
     public void set(T value) {
         stored = value;
 
-        OldLogo.CONFIG.set(key, serializer.apply(value));
+        config.set(key, serializer.apply(value));
     }
 
-    public static ConfigKey<Boolean> bool(String key, boolean def) {
-        return new ConfigKey<>(key, def, JsonElement::getAsBoolean, JsonPrimitive::new);
+    public void writeWithoutSave(T value) {
+        stored = value;
+        config.setWithoutSave(key, serializer.apply(value));
     }
 
-    public static ConfigKey<Double> doubleVal(String key, double def) {
-        return new ConfigKey<>(key, def, JsonElement::getAsDouble, JsonPrimitive::new);
+    public static ConfigKey<Boolean> bool(Config config, String key, boolean def) {
+        return new ConfigKey<>(config, key, def, JsonElement::getAsBoolean, JsonPrimitive::new);
     }
 
-    public static ConfigKey<String> string(String key, String def) {
-        return new ConfigKey<>(key, def, JsonElement::getAsString, JsonPrimitive::new);
+    public static ConfigKey<Double> doubleVal(Config config, String key, double def) {
+        return new ConfigKey<>(config, key, def, JsonElement::getAsDouble, JsonPrimitive::new);
     }
 
-    public static ConfigKey<String[]> stringArray(String key, String[] def) {
-        return new ConfigKey<>(key, def,
+    public static ConfigKey<String> string(Config config, String key, String def) {
+        return new ConfigKey<>(config, key, def, JsonElement::getAsString, JsonPrimitive::new);
+    }
+
+    public static ConfigKey<String[]> stringArray(Config config, String key, String[] def) {
+        return new ConfigKey<>(config, key, def,
                 e -> {
                     JsonArray array = e.getAsJsonArray();
                     String[] out = new String[array.size()];
 
-                    for (int i = 0; i < array.size(); i++) out[i] = array.get(i).getAsString();
+                    for (int i = 0; i < array.size(); i++) {
+                        JsonElement element = array.get(i);
+                        out[i] = element == null || element.isJsonNull() ? "" : element.getAsString();
+                    }
                     return out;
                 },
                 arr -> {
@@ -82,8 +92,8 @@ public class ConfigKey<T> {
         );
     }
 
-    public static ConfigKey<float[]> floatArray(String key, float[] def) {
-        return new ConfigKey<>(key, def,
+    public static ConfigKey<float[]> floatArray(Config config, String key, float[] def) {
+        return new ConfigKey<>(config, key, def,
                 e -> {
                     JsonArray array = e.getAsJsonArray();
                     float[] out = new float[array.size()];
@@ -100,10 +110,10 @@ public class ConfigKey<T> {
         );
     }
 
-    public static ConfigKey<Map<Character, Integer>> charMap(String key, Map<Character, Integer> def) {
-        return new ConfigKey<>(key, def,
+    public static ConfigKey<Map<Character, String>> charMap(Config config, String key, Map<Character, String> def) {
+        return new ConfigKey<>(config, key, def,
                 e -> {
-                    Map<Character, Integer> out = new LinkedHashMap<>();
+                    Map<Character, String> out = new LinkedHashMap<>();
                     if (!e.isJsonObject()) return out;
 
                     JsonObject obj = e.getAsJsonObject();
@@ -111,7 +121,11 @@ public class ConfigKey<T> {
                         String k = entry.getKey();
                         JsonElement v = entry.getValue();
 
-                        if (k.length() == 1 && v.isJsonPrimitive() && v.getAsJsonPrimitive().isNumber()) out.put(k.charAt(0), v.getAsInt());
+                        if (k.length() != 1 || v == null || !v.isJsonPrimitive()) continue;
+
+                        JsonPrimitive primitive = v.getAsJsonPrimitive();
+                        if (primitive.isNumber()) out.put(k.charAt(0), Integer.toString(primitive.getAsInt()));
+                        else if (primitive.isString()) out.put(k.charAt(0), primitive.getAsString());
                     }
 
                     return out;
@@ -119,7 +133,11 @@ public class ConfigKey<T> {
                 m -> {
                     JsonObject obj = new JsonObject();
 
-                    for (Map.Entry<Character, Integer> entry : m.entrySet()) obj.addProperty(String.valueOf(entry.getKey()), entry.getValue());
+                    for (Map.Entry<Character, String> entry : m.entrySet()) {
+                        String value = entry.getValue();
+                        if (value != null && value.matches("-?\\d+")) obj.addProperty(String.valueOf(entry.getKey()), Integer.parseInt(value));
+                        else obj.addProperty(String.valueOf(entry.getKey()), value);
+                    }
                     return obj;
                 }
         );

@@ -1,19 +1,22 @@
 package me.lukiiy.oldLogo;
 
 import com.google.gson.*;
-import net.minecraft.client.Minecraft;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public class Config {
+    private static final Logger LOGGER = LoggerFactory.getLogger("oldlogo");
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private JsonObject jsonObj = new JsonObject();
     private final File file;
 
-    public Config(String fileName) {
-        File confDir = new File(Minecraft.getRunDirectory(), "config");
+    public Config(File confDir, String fileName) {
         if (!confDir.exists()) confDir.mkdirs();
 
         this.file = new File(confDir, fileName + ".json");
@@ -27,20 +30,62 @@ public class Config {
         }
 
         try (InputStreamReader reader = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
-            jsonObj = gson.fromJson(reader, JsonObject.class);
+            JsonElement parsed = gson.fromJson(reader, JsonElement.class);
 
-            if (jsonObj == null) jsonObj = new JsonObject();
-        } catch (IOException e) {
-            OldLogo.LOGGER.error(e.getMessage());
+            if (parsed != null && parsed.isJsonObject()) {
+                jsonObj = parsed.getAsJsonObject();
+            } else {
+                backupInvalidFile();
+                jsonObj = new JsonObject();
+            }
+        } catch (Exception e) {
+            LOGGER.error("Failed to load {}: {}", file.getName(), e.getMessage());
+            backupInvalidFile();
+            jsonObj = new JsonObject();
         }
     }
 
-    public void save() {
-        try (OutputStreamWriter writer = new OutputStreamWriter(Files.newOutputStream(file.toPath()), StandardCharsets.UTF_8)) {
-            gson.toJson(jsonObj, writer);
+    public boolean save() {
+        Path target = file.toPath();
+        Path temp = target.resolveSibling(file.getName() + ".tmp");
+
+        try {
+            Path parent = target.getParent();
+            if (parent != null) Files.createDirectories(parent);
+
+            try (OutputStreamWriter writer = new OutputStreamWriter(Files.newOutputStream(temp), StandardCharsets.UTF_8)) {
+                gson.toJson(jsonObj, writer);
+            }
+
+            try {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException atomicFailed) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            return true;
         } catch (IOException e) {
-            OldLogo.LOGGER.error(e.getMessage());
+            LOGGER.error("Failed to save {}: {}", file.getName(), e.getMessage());
+            try {
+                Files.deleteIfExists(temp);
+            } catch (IOException ignored) {
+            }
+            return false;
         }
+    }
+
+    private void backupInvalidFile() {
+        try {
+            Path backup = file.toPath().resolveSibling(file.getName() + ".invalid");
+            Files.copy(file.toPath(), backup, StandardCopyOption.REPLACE_EXISTING);
+            LOGGER.warn("Backed up unreadable {} to {}", file.getName(), backup.getFileName());
+        } catch (Exception e) {
+            LOGGER.error("Could not back up {}: {}", file.getName(), e.getMessage());
+        }
+    }
+
+    public File getFile() {
+        return file;
     }
 
     public boolean has(String key) {
@@ -62,11 +107,15 @@ public class Config {
     }
 
     public void set(String key, JsonElement value) {
+        setWithoutSave(key, value);
+        save();
+    }
+
+    public void setWithoutSave(String key, JsonElement value) {
         JsonObject parent = getObjectPath(key);
         String leaf = key.substring(key.lastIndexOf('.') + 1);
 
         parent.add(leaf, value);
-        save();
     }
 
     public void setIfAbsent(String key, JsonElement value) {
