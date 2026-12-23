@@ -88,14 +88,10 @@ public final class OldLogoSettings {
 
         syncing = true;
         try {
-            LogoMode mode = LogoMode.from(OldLogo.logoMode.get());
-            if (mode.usesNativeRenderer()) {
-                LogoMode fromAlpha = nativeModeFromAlphaMenu();
-                if (fromAlpha != mode) {
-                    OldLogo.logoMode.writeWithoutSave(fromAlpha.id());
-                    dirty = true;
-                }
-                mode = fromAlpha;
+            LogoMode mode = LogoModeSync.effectiveMode(OldLogo.logoMode.get(), alphaMenuEnabled());
+            if (!mode.id().equals(OldLogo.logoMode.get())) {
+                OldLogo.logoMode.writeWithoutSave(mode.id());
+                dirty = true;
             }
 
             MODE.value = mode;
@@ -160,8 +156,23 @@ public final class OldLogoSettings {
         if (startupModeApplied) return;
 
         OldLogo.ensureConfig();
-        applyNativeLogoMode(LogoMode.from(OldLogo.logoMode.get()));
+        LogoMode persisted = LogoMode.from(OldLogo.logoMode.get());
+        LogoMode effective = LogoModeSync.effectiveMode(persisted.id(), alphaMenuEnabled());
+        if (effective != persisted) {
+            OldLogo.logoMode.set(effective.id());
+        }
         startupModeApplied = true;
+    }
+
+    public static synchronized void syncAfterNativeLogoClick() {
+        OldLogo.ensureConfig();
+        if (!LogoModeSync.nativeClickChangesMode(OldLogo.logoMode.get())) return;
+
+        LogoMode effective = LogoModeSync.effectiveMode(OldLogo.logoMode.get(), alphaMenuEnabled());
+        if (effective.id().equals(OldLogo.logoMode.get()) && MODE.value == effective) return;
+
+        OldLogo.logoMode.set(effective.id());
+        MODE.value = effective;
     }
 
     private static void bindCallbacks() {
@@ -202,7 +213,7 @@ public final class OldLogoSettings {
         if (mode == null || mode.usesCustomRenderer()) return;
 
         try {
-            boolean classic = mode == LogoMode.CLASSIC;
+            boolean classic = LogoModeSync.alphaMenuFor(mode);
             if (Boolean.TRUE.equals(GameSettings.ALPHA_MENU.value) != classic) {
                 GameSettings.ALPHA_MENU.value = classic;
                 GameSettings.saveOptions();
@@ -212,11 +223,11 @@ public final class OldLogoSettings {
         }
     }
 
-    private static LogoMode nativeModeFromAlphaMenu() {
+    private static boolean alphaMenuEnabled() {
         try {
-            return Boolean.TRUE.equals(GameSettings.ALPHA_MENU.value) ? LogoMode.CLASSIC : LogoMode.DEFAULT;
+            return Boolean.TRUE.equals(GameSettings.ALPHA_MENU.value);
         } catch (Throwable e) {
-            return LogoMode.DEFAULT;
+            return false;
         }
     }
 

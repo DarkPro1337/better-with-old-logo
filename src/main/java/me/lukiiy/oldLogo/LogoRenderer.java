@@ -167,9 +167,16 @@ public final class LogoRenderer {
         } finally {
             Lighting.disable();
             GLRenderer.popFrame();
-            GL41.glViewport(0, 0, widthPixels, heightPixels);
-            GL41.glActiveTexture(GL41.GL_TEXTURE0);
+            restoreGuiState(minecraft, widthPixels, heightPixels);
         }
+    }
+
+    private static void restoreGuiState(Minecraft minecraft, int widthPixels, int heightPixels) {
+        GL41.glViewport(0, 0, widthPixels, heightPixels);
+        GL41.glActiveTexture(GL41.GL_TEXTURE0);
+        GL41.glClear(GL41.GL_DEPTH_BUFFER_BIT);
+        minecraft.getGuiProjectionMatrix(GLRenderer.projectionM4f());
+        minecraft.getGuiViewMatrix(GLRenderer.viewM4f());
     }
 
     private void bindLogoTextures(Minecraft minecraft, boolean shadowPass) {

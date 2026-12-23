@@ -73,7 +73,7 @@ The block picker lists available blocks with their current textures. Type in the
 
 ## Configuration
 
-The config file is created at `config/oldLogo.json` in the game directory. Manual JSON editing is optional. Existing files that use the original nested JSON format continue to load, including custom layouts and unknown fields. Configurations that do not yet contain `logo.mode` keep their current layout and use Custom mode, matching the previous title-screen behavior.
+The config file is created at `config/oldLogo.json` in the game directory. Manual JSON editing is optional. Existing files that use the original nested JSON format continue to load, including custom layouts and unknown fields. Configurations that do not yet contain `logo.mode` keep their current layout and use Custom mode, matching the previous title-screen behavior. Fresh installations also start in Custom mode.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -97,10 +97,12 @@ If `oldLogo.json` cannot be parsed, the unreadable file is copied to `oldLogo.js
 
 Better Than Adventure already includes a Default 2D logo and a Classic animated block logo. Clicking the logo toggles **Alpha Menu**, which switches between those two native logos.
 
-- In **Default** and **Classic** modes, that Easter egg remains fully functional because the mod leaves BTA's logo rendering and click handling in place.
+- In **Default** and **Classic** modes, that Easter egg remains fully functional because the mod leaves BTA's logo rendering and click handling in place. The click updates Alpha Menu immediately, and Better with Old Logo writes the matching `logo.mode` so the choice survives a client restart without opening Options.
 - In **Custom** mode, the custom logo stays on screen. Clicking the logo still toggles Alpha Menu, which continues to switch the panorama and dirt-background behavior, but it does not replace the custom logo.
 
 Selecting Default or Classic in the Old Logo options also updates Alpha Menu so the chosen native logo appears immediately.
+
+Custom is the default for new installations and for existing configurations that do not yet contain `logo.mode`. While Custom is active, Alpha Menu only controls the panorama or dirt background. While Default or Classic is active, Alpha Menu is the native source of truth for which of those two logos is shown.
 
 ### Known limitations
 

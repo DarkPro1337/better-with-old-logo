@@ -27,7 +27,7 @@ public class ScreenMainMenuMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/ScreenMainMenu;drawTexturedModalRect(IIIIIIDD)V")
     )
     private void oldLogo$skipVanillaLogo(ScreenMainMenu instance, int x, int y, int u, int v, int width, int height, double uScale, double vScale) {
-        if (oldLogo$customMode() && width == 274 && height == 50) return;
+        if (oldLogo$customMode() && u == 0 && v == 0 && width == 274 && height == 50) return;
 
         instance.drawTexturedModalRect(x, y, u, v, width, height, uScale, vScale);
     }
@@ -40,6 +40,11 @@ public class ScreenMainMenuMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     private void oldLogo$tick(CallbackInfo ci) {
         if (oldLogo$customMode()) oldLogo$renderer.tick();
+    }
+
+    @Inject(method = "mouseClicked(III)V", at = @At("RETURN"))
+    private void oldLogo$syncNativeLogoClick(int mouseX, int mouseY, int button, CallbackInfo ci) {
+        OldLogoSettings.syncAfterNativeLogoClick();
     }
 
     @Inject(method = "render(IIF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/ScreenMainMenu;renderBackground()V", shift = At.Shift.AFTER))
